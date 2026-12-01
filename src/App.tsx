@@ -13,6 +13,10 @@ import {
 
 import { SplashScreen } from "./components/SplashScreen";
 import { ReleaseNotesPage, RELEASE_NOTES_PATH } from "./pages/ReleaseNotesPage";
+import {
+  FirmwareEditorPage,
+  FIRMWARE_EDITOR_PATH,
+} from "./pages/FirmwareEditorPage";
 import { ReconnectingOverlay } from "./components/ReconnectingOverlay";
 import { DeviceConnectionProvider } from "./components/DeviceConnection";
 import { ConnectionContext } from "./contexts/DeviceConnectionContext";
@@ -165,10 +169,11 @@ function AppContent() {
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, []);
   const onReleaseNotes = pathname === RELEASE_NOTES_PATH;
+  const onFirmwareEditor = pathname === FIRMWARE_EDITOR_PATH;
   const onOauthCallback = pathname === OAUTH_CALLBACK_PATH;
 
   useEffect(() => {
-    if (onReleaseNotes || onOauthCallback) return;
+    if (onReleaseNotes || onOauthCallback || onFirmwareEditor) return;
 
     // useUrlTab already maps this legacy entry to Keymap, so comparing tab
     // IDs cannot detect it. Replace the URL even before a keyboard connects,
@@ -196,6 +201,7 @@ function AppContent() {
     activeTab,
     onReleaseNotes,
     onOauthCallback,
+    onFirmwareEditor,
     replacePath,
   ]);
 
@@ -224,6 +230,12 @@ function AppContent() {
     return <ReleaseNotesPage onBack={() => navigatePath("/")} />;
   }
 
+  // The firmware editor is likewise connection-independent: it talks to
+  // GitHub, not to the keyboard, and flashes over USB mass storage.
+  if (onFirmwareEditor) {
+    return <FirmwareEditorPage onBack={() => navigatePath("/")} />;
+  }
+
   return (
     <>
       <AnimatePresence>
@@ -246,6 +258,7 @@ function AppContent() {
                 error={connection.error}
                 onShowReleaseNotes={() => navigatePath(RELEASE_NOTES_PATH)}
                 onShowDeveloperGuide={() => navigatePath(DEVELOPER_GUIDE_PATH)}
+                onShowFirmwareEditor={() => navigatePath(FIRMWARE_EDITOR_PATH)}
               />
             </motion.div>
           )

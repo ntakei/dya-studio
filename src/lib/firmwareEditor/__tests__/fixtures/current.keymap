@@ -1,0 +1,68 @@
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/pointing.h>
+
+/ {
+    behaviors {
+        test_macro: test_macro {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&kp T>, <&kp E>, <&kp S>, <&kp T>;
+        };
+
+        test_td: test_td {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&kp N1>, <&kp N2>;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+        test_combo {
+            timeout-ms = <50>;
+            key-positions = <19 20>;
+            bindings = <&kp ESC>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        layer_0 {
+            bindings = <
+                &kp ESC &kp Q &kp W &kp E &kp R &kp T &kp Y &kp U &kp I &kp O &kp P &kp MINUS
+                &kp TAB &kp A &kp S &kp D &kp F &kp G &kp H &kp J &kp K &kp L &kp SEMI &kp SQT
+                &kp LSHFT &kp Z &kp X &kp C &kp V &kp B &kp N &kp M &kp COMMA &kp DOT &kp UP &kp FSLH
+                &kp LALT &kp LGUI &kp LCTRL &lt 0 GRAVE &lt 1 SPACE &kp SPACE &kp PAGE_DOWN &kp PAGE_UP &kp BSPC &lt 2 RET &lt 1 BSLH &kp LEFT &kp DOWN &kp RIGHT >;
+        };
+
+        layer_1 {
+            bindings = <
+                &kp GRAVE &kp N1 &kp N2 &kp N3 &kp N4 &kp N5 &kp N6 &kp N7 &kp N8 &kp N9 &kp N0 &kp EQUAL
+                &kp LS(GRAVE) &kp LS(N1) &kp LS(N2) &kp LS(N3) &kp LS(N4) &kp LS(N5) &kp LS(N6) &kp LS(N7) &kp LS(N8) &trans &kp LBKT &kp RBKT
+                &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &kp PAGE_UP &trans
+                &trans &trans &trans &trans &trans &trans &kp C_VOL_DN &kp C_VOL_UP &kp DEL &none &kp PRINTSCREEN &kp HOME &kp PAGE_DOWN &kp END >;
+        };
+
+        layer_2 {
+            bindings = <
+                &trans &kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &kp F6 &kp F7 &kp F8 &kp F9 &kp F10 &kp BSPC
+                &trans &kp F11 &kp F12 &trans &trans &trans &trans &trans &trans &mkp MB1 &trans &mkp MB2
+                &trans &none &none &none &none &none &trans &trans &trans &mkp MB4 &none &mkp MB5
+                &trans &trans &trans &trans &trans &trans &kp C_BRIGHTNESS_DEC &kp C_BRIGHTNESS_INC &trans &trans &kp INSERT &none &none &none >;
+        };
+
+        layer_3 {
+            bindings = <
+                &none &none &none &none &none &none &none &none &none &none &none &none
+                &none &none &none &none &none &none &none &none &none &none &none &none
+                &none &none &none &none &none &none &none &none &none &none &none &none
+                &none &none &none &none &none &none &none &none &none &none &none &none &none &none >;
+        };
+
+    };
+};
