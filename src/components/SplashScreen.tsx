@@ -24,6 +24,8 @@ interface SplashScreenProps {
   onShowReleaseNotes: () => void;
   /** Navigate to the connection-free keyboard developer guide. */
   onShowDeveloperGuide: () => void;
+  /** Navigate to the connection-free firmware editor, when wired. */
+  onShowFirmwareEditor?: () => void;
 }
 
 /** Preserve native link actions while keeping ordinary clicks in the SPA. */
@@ -80,6 +82,7 @@ export function SplashScreen({
   error,
   onShowReleaseNotes,
   onShowDeveloperGuide,
+  onShowFirmwareEditor,
 }: SplashScreenProps) {
   const { t } = useLanguage();
   const { theme } = useTheme();
@@ -335,6 +338,15 @@ export function SplashScreen({
         >
           {t("Keyboard developer guide")}
         </a>
+        {onShowFirmwareEditor && (
+          <a
+            href="/firmware-editor"
+            onClick={(event) => navigateLink(event, onShowFirmwareEditor)}
+            className="hover:text-[var(--color-electric)] transition-colors underline"
+          >
+            {t("Firmware editor")}
+          </a>
+        )}
       </motion.div>
 
       {/* Tagline */}

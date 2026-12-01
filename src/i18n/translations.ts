@@ -1850,6 +1850,79 @@ const ja: Record<string, string> = {
     "Abyss との通信で問題が発生しました。",
   "Abyss is not configured for this build.":
     "このビルドには Abyss の設定がありません。",
+  // Firmware editor
+  "Firmware Editor": "ファームウェア編集",
+  "Firmware editor": "ファームウェア編集",
+  "Edit macro, tap dance and combo definitions, rebuild the firmware, and write it from the browser. Layer bindings are never changed.":
+    "マクロ・タップダンス・コンボの定義を編集し、ファームウェアをビルドしてブラウザから書き込みます。レイヤーのキー割り当ては変更しません。",
+  "GitHub access token": "GitHub アクセストークン",
+  "A fine-grained personal access token is required. Create one on GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.":
+    "fine-grained personal access token が必要です。GitHub の Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token で作成してください。",
+  "Repository access: Only select repositories":
+    "Repository access: Only select repositories（対象リポジトリのみ）",
+  "Permissions: Contents: Read and write, Actions: Read-only. No other permissions are needed.":
+    "Permissions は Contents: Read and write と Actions: Read-only のみで、それ以外は不要です。",
+  "The token is stored only in this browser's local storage and is sent only to api.github.com.":
+    "トークンはこのブラウザの local storage にだけ保存され、api.github.com 以外へは送信されません。",
+  "Save token": "トークンを保存",
+  "Clear token": "トークンを消去",
+  "Loading the keymap…": "キーマップを読み込んでいます…",
+  "Failed to load the keymap.": "キーマップの読み込みに失敗しました。",
+  "No macros defined yet.": "マクロはまだ定義されていません。",
+  "Add macro": "マクロを追加",
+  "Tap dances": "タップダンス",
+  "No tap dances defined yet.": "タップダンスはまだ定義されていません。",
+  "Add tap dance": "タップダンスを追加",
+  "No combos defined yet.": "コンボはまだ定義されていません。",
+  "Add combo": "コンボを追加",
+  "Steps (comma-separated keycodes)": "ステップ（キーコードをカンマ区切り）",
+  "Bindings by tap count (comma-separated keycodes)":
+    "タップ回数ごとの割り当て（キーコードをカンマ区切り）",
+  "Result keycode": "結果のキーコード",
+  "Other behaviors are kept as-is:":
+    "その他のビヘイビアはそのまま保持されます:",
+  "Build firmware": "ファームウェアをビルド",
+  "Committing the keymap…": "キーマップをコミットしています…",
+  "Waiting for the build to start…": "ビルドの開始を待っています…",
+  "Building… (this takes a few minutes)": "ビルド中…（数分かかります）",
+  "Downloading the firmware…": "ファームウェアをダウンロードしています…",
+  "Build succeeded.": "ビルドが完了しました。",
+  "Open the workflow run": "ワークフローの実行を開く",
+  "The build failed. Open the workflow run for details.":
+    "ビルドが失敗しました。詳細はワークフローの実行を開いてください。",
+  "Timed out waiting for the build to start.":
+    "ビルド開始の待ち時間が上限を超えました。",
+  "Timed out waiting for the build to finish.":
+    "ビルド完了の待ち時間が上限を超えました。",
+  "Write firmware": "ファームウェアを書き込む",
+  "Turn the keyboard's power switch OFF and connect it by USB. The NRF52BOOT drive appears; pick that drive in the dialog. Write the left and right sides one at a time.":
+    "キーボードの電源スイッチを OFF にして USB で接続すると NRF52BOOT ドライブが現れます。ダイアログでそのドライブを選んでください。左右は1つずつ書き込みます。",
+  "Direct writing needs desktop Chrome or Edge. You can still download the UF2 files below and copy them onto the drive manually.":
+    "直接書き込みには PC 版の Chrome または Edge が必要です。下のボタンで UF2 をダウンロードし、手動でドライブへコピーすることもできます。",
+  "Write left": "左を書き込む",
+  "Write right": "右を書き込む",
+  "Download left UF2": "左の UF2 をダウンロード",
+  "Download right UF2": "右の UF2 をダウンロード",
+  "Writing…": "書き込み中…",
+  "Cancelled.": "キャンセルしました。",
+  "Written. The keyboard reboots automatically.":
+    "書き込みました。キーボードは自動で再起動します。",
+  "Written. The drive disappeared while closing, which means the keyboard rebooted.":
+    "書き込みました（終了処理中にドライブが消えたため、キーボードは再起動しています）。",
+  "The picked folder has no INFO_UF2.TXT. Pick the NRF52BOOT drive.":
+    "選んだフォルダに INFO_UF2.TXT がありません。NRF52BOOT ドライブを選んでください。",
+  "The INFO_UF2.TXT in the picked folder does not look like a UF2 bootloader drive.":
+    "選んだフォルダの INFO_UF2.TXT が UF2 ブートローダのものと一致しません。",
+  "Names may contain only letters, digits and underscores, and must not start with a digit.":
+    "名前は英字・数字・アンダースコアのみで、先頭は数字以外にしてください。",
+  "Definition names must be unique.": "定義の名前は重複できません。",
+  "Enter at least one keycode.": "キーコードを1つ以上入力してください。",
+  "Keycodes look like A or LS(A).": "キーコードは A や LS(A) の形式です。",
+  "Select at least two key positions for a combo.":
+    "コンボにはキーを2つ以上選んでください。",
+  "A key position is out of range.": "キー位置が範囲外です。",
+  "Timing values must be non-negative whole numbers.":
+    "時間の値は0以上の整数にしてください。",
 };
 
 const zh: Record<string, string> = {
