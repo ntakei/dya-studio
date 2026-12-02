@@ -1,12 +1,13 @@
 import { useEffect } from "react";
 import { getAbyssClient } from "../lib/abyss/abyssClient";
 import { OAUTH_CALLBACK_PATH } from "../lib/abyss/abyssOAuth";
+import { currentAppPathname } from "../lib/routing";
 
 /** Renew a saved login while Studio is in use, even without a keyboard. */
 export function useAbyssSessionRenewal(): void {
   useEffect(() => {
     // A popup callback only relays authorization; it must not rotate tokens.
-    if (window.location.pathname === OAUTH_CALLBACK_PATH) return;
+    if (currentAppPathname() === OAUTH_CALLBACK_PATH) return;
     const renew = async () => {
       if (document.visibilityState === "hidden") return;
       try {

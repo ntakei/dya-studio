@@ -19,6 +19,7 @@ import {
   isAbyssConfigured,
 } from "./abyssConfig";
 import { OAUTH_CALLBACK_PATH } from "./abyssOAuth";
+import { withBasePath } from "../routing";
 
 export { isAbyssConfigured };
 
@@ -55,7 +56,7 @@ export function getAbyssClient(): AbyssClient | null {
   }
   client = createAbyssClient({
     clientId: ABYSS_CLIENT_ID,
-    redirectUri: `${window.location.origin}${OAUTH_CALLBACK_PATH}`,
+    redirectUri: `${window.location.origin}${withBasePath(OAUTH_CALLBACK_PATH)}`,
     scopes: ABYSS_SCOPES,
     // Only the in-flight PKCE transaction is tab-scoped.
     // The transaction *must* stay in this tab: the tab that builds the

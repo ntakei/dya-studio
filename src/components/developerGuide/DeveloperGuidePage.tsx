@@ -10,6 +10,7 @@ import {
 } from "@tabler/icons-react";
 import type { MouseEvent, ReactNode } from "react";
 import { useLanguage } from "../../hooks/useLanguage";
+import { withBasePath } from "../../lib/routing";
 import { ThemeSelect } from "../ThemeSelect";
 import type {
   DeveloperGuideLink,
@@ -385,7 +386,7 @@ export function DeveloperGuidePage({
     event.preventDefault();
     link?.closest("details")?.removeAttribute("open");
     window.scrollTo(0, 0);
-    window.history.pushState({}, "", href);
+    window.history.pushState({}, "", withBasePath(href));
     window.dispatchEvent(new PopStateEvent("popstate"));
   };
 

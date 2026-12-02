@@ -1,5 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
+import { stripBasePath, withBasePath } from "../lib/routing";
+
 export function tabIdFromPathname(pathname: string): string {
   const segment = pathname.replace(/^\/+/, "").split("/")[0];
   return segment === "import-export" ? "keymap" : segment || "home";
@@ -17,7 +19,7 @@ function subscribeToNavigation(onChange: () => void) {
 export function usePathname(): string {
   return useSyncExternalStore(
     subscribeToNavigation,
-    () => window.location.pathname,
+    () => stripBasePath(window.location.pathname),
   );
 }
 
@@ -29,7 +31,7 @@ export function useUrlTab(): [string, (tabId: string) => void] {
   const tabId = tabIdFromPathname(usePathname());
 
   const navigate = useCallback((nextTabId: string) => {
-    const path = pathnameFromTabId(nextTabId);
+    const path = withBasePath(pathnameFromTabId(nextTabId));
     if (window.location.pathname !== path) {
       window.history.pushState(null, "", path);
     }

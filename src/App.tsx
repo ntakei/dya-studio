@@ -39,6 +39,7 @@ import { OAUTH_CALLBACK_PATH } from "./lib/abyss/abyssOAuth";
 import { useLanguage } from "./hooks/useLanguage";
 import { usePageMetadata } from "./hooks/usePageMetadata";
 import { useUrlTab, usePathname, pathnameFromTabId } from "./hooks/useUrlTab";
+import { currentAppPathname, withBasePath } from "./lib/routing";
 import { useDevtool } from "./hooks/useDevtool";
 import { DevtoolWindow } from "./components/DevtoolWindow";
 import { trackPageView } from "./lib/analytics";
@@ -156,8 +157,9 @@ function AppContent() {
   // stays reachable from the splash screen and via GitHub Release deep links.
   const pathname = usePathname();
   const navigatePath = useCallback((path: string) => {
-    if (window.location.pathname !== path) {
-      window.history.pushState(null, "", path);
+    const url = withBasePath(path);
+    if (window.location.pathname !== url) {
+      window.history.pushState(null, "", url);
     }
     // Notify both this route state and useUrlTab's own popstate listener.
     window.dispatchEvent(new PopStateEvent("popstate"));
@@ -165,7 +167,7 @@ function AppContent() {
   // Same as navigatePath but without a history entry, so Back never returns to
   // a URL carrying a spent OAuth authorization code.
   const replacePath = useCallback((path: string) => {
-    window.history.replaceState(null, "", path);
+    window.history.replaceState(null, "", withBasePath(path));
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, []);
   const onReleaseNotes = pathname === RELEASE_NOTES_PATH;
@@ -187,11 +189,11 @@ function AppContent() {
     // but leave the standalone routes alone. The OAuth callback especially:
     // rewriting it to "/" would discard the ?code=&state= query string before
     // AbyssCallbackPage ever gets to read it.
-    if (urlTab !== activeTab && window.location.pathname !== "/") {
+    if (urlTab !== activeTab && currentAppPathname() !== "/") {
       window.history.replaceState(
         null,
         "",
-        urlTab === "macro-combo" ? "/keymap" : "/",
+        withBasePath(urlTab === "macro-combo" ? "/keymap" : "/"),
       );
       window.dispatchEvent(new PopStateEvent("popstate"));
     }

@@ -55,3 +55,20 @@ export const ABYSS_CLIENT_ID: string =
  */
 export const ABYSS_BASE_URL: string =
   (import.meta.env.VITE_ABYSS_BASE_URL as string | undefined) || "";
+
+/**
+ * Path prefix the app is served under, normalized from Vite's
+ * `import.meta.env.BASE_URL` (which reflects the `base` build option):
+ * `"/dya-studio"` for the GitHub Pages build (`VITE_BASE=/dya-studio/`),
+ * `""` whenever the app is served from the origin root. Local dev, the
+ * production site, and Electron all build with a relative (`"./"`) or root
+ * base, so they get `""`.
+ *
+ * Routing code must go through `src/lib/routing.ts` instead of reading or
+ * writing `window.location` paths directly, so deep links keep working
+ * under a non-root base.
+ */
+export const APP_BASE_PATH: string = (() => {
+  const base = import.meta.env.BASE_URL as string | undefined;
+  return base && base.startsWith("/") ? base.replace(/\/+$/, "") : "";
+})();

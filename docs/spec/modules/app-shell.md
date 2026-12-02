@@ -25,7 +25,7 @@
 
 ## 前提・状態
 
-通常の tabs は接続中のみ。未接続は SplashScreen、再接続中は ReconnectingOverlay。Developer Guide は keyboard providers の外、Release Notes/OAuth callback は接続 gate より前に分岐する。独立 Import/Export タブは廃止し、Keymap 内の共有メニューへ移転。旧 `/import-export`（末尾 `/` 付きも含む）は接続前・接続中とも `/keymap` に置換遷移し、query / hash を保持する。history entry を追加せず、Back は旧 URL に戻らない。同じセッションの Keymap が既に mount 済みなら編集中 state を保持する。shell 自体に dirty/save はなく各ページの状態を保持する。読み込み/empty/error は各ページの責務。
+通常の tabs は接続中のみ。未接続は SplashScreen、再接続中は ReconnectingOverlay。Developer Guide は keyboard providers の外、Release Notes/OAuth callback は接続 gate より前に分岐する。独立 Import/Export タブは廃止し、Keymap 内の共有メニューへ移転。旧 `/import-export`（末尾 `/` 付きも含む）は接続前・接続中とも `/keymap` に置換遷移し、query / hash を保持する。history entry を追加せず、Back は旧 URL に戻らない。同じセッションの Keymap が既に mount 済みなら編集中 state を保持する。shell 自体に dirty/save はなく各ページの状態を保持する。読み込み/empty/error は各ページの責務。本仕様の pathname はすべてアプリ内の root 相対表記であり、非 root の base（GitHub Pages の `/dya-studio/`）で配信される場合は `src/lib/routing.ts` が読み取り時に prefix を除去し、history 書き込み時に付与する。base が root の環境（ローカル開発・本番・Electron）では変換は恒等。
 
 ## 現行の機能仕様
 

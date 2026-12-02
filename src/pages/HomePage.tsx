@@ -19,6 +19,7 @@ const DyaDashImages = [DyaDashImg, DyaDashImg2, DyaDashImg3, DyaDashImg4];
 
 import DYA2Img from "../assets/dya2/dya2.jpeg";
 import { useLanguage } from "../hooks/useLanguage";
+import { withBasePath } from "../lib/routing";
 import DYA2Img2 from "../assets/dya2/dya2-2.jpeg";
 import {
   CHANGE_CATEGORIES,
@@ -49,7 +50,7 @@ function navigateWithinApp(event: MouseEvent<HTMLAnchorElement>, path: string) {
   }
 
   event.preventDefault();
-  window.history.pushState(null, "", path);
+  window.history.pushState(null, "", withBasePath(path));
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
