@@ -812,7 +812,8 @@ export function TrackballPage() {
               )}
             </section>
 
-            {/* PMW3610 drivers */}
+            {/* PMW3610 drivers: only when the keyboard reports them */}
+            {(customSettings.isLoading || pmw3610Sections.length > 0) && (
             <section className="glass-card p-3">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -898,6 +899,7 @@ export function TrackballPage() {
                 )}
               </div>
             </section>
+            )}
           </div>
 
           {/* Right: detail pane for the selected item */}

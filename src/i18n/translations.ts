@@ -394,7 +394,7 @@ const ja: Record<string, string> = {
   Keymap: "キーマップ",
   Macro: "マクロ",
   Combo: "コンボ",
-  Trackball: "トラックボール",
+  Trackball: "トラックパッド",
   BLE: "BLE",
   Settings: "設定",
   Troubleshooting: "診断",
@@ -443,7 +443,7 @@ const ja: Record<string, string> = {
   "You can customize keymaps with a slightly easier UI, equivalent to ZMK Studio.":
     "少し使いやすい UI で ZMK Studio と同等のキーマッピングカスタマイズができます。",
   "You can configure trackball sensitivity, auto layer switching and various input processor settings.":
-    "トラックボールの感度、自動レイヤー切り替え、各種入力プロセッサー設定を変更できます。",
+    "トラックパッドの感度、自動レイヤー切り替え、各種入力プロセッサー設定を変更できます。",
   "You can inspect device diagnostics and generate a troubleshooting report to share when asking for support.":
     "デバイスの診断情報を確認し、サポートに問い合わせる際に共有できるトラブルシューティングレポートを作成できます。",
   "You can name BLE connection targets and unpair them.":
@@ -577,14 +577,14 @@ const ja: Record<string, string> = {
   "Connect your keyboard to edit keymaps. Click on a key to modify its binding.":
     "キーマップを編集するにはキーボードを接続してください。キーをクリックすると割り当てを変更できます。",
 
-  "Trackball Settings": "トラックボール設定",
+  "Trackball Settings": "トラックパッド設定",
   "Adjust sensitivity and behavior via runtime input processor":
     "ランタイム入力プロセッサーで感度と動作を調整します",
   "Runtime input processor subsystem is not available for your keyboard.":
     "このキーボードではランタイム入力プロセッサーサブシステムを利用できません。",
   "Make sure your firmware has the {{module}} enabled.":
     "ファームウェアで {{module}} が有効になっていることを確認してください。",
-  "Loading trackball settings...": "トラックボール設定を読み込み中...",
+  "Loading trackball settings...": "トラックパッド設定を読み込み中...",
   "No runtime input processor found. Make sure your firmware has the runtime input processor module enabled.":
     "ランタイム入力プロセッサーが見つかりません。ファームウェアでランタイム入力プロセッサーモジュールが有効になっていることを確認してください。",
   "{{setting}} ({{processor}}: {{name}})":
@@ -649,7 +649,7 @@ const ja: Record<string, string> = {
   "Reverse vertical movement direction": "垂直方向の移動を反転します",
   "Code Mapping": "コードマッピング",
   "Transform trackball movement into different input types":
-    "トラックボールの移動を別の入力タイプに変換します",
+    "トラックパッドの移動を別の入力タイプに変換します",
   "XY-to-Scroll": "XY をスクロールに変換",
   "Map X/Y movement to horizontal/vertical scroll":
     "X/Y 移動を水平/垂直スクロールに割り当てます",
