@@ -175,8 +175,8 @@ export function SplashScreen({
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 0.5 }}
         >
-          <h1 className="text-4xl font-light tracking-[0.3em] text-[var(--color-text)]">
-            DYA
+          <h1 className="text-3xl font-light tracking-[0.15em] text-[var(--color-text)]">
+            Keypad_Duo
           </h1>
           <p className="text-sm font-light tracking-[0.2em] text-[var(--color-text-muted)] uppercase">
             Studio

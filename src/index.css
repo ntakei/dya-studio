@@ -10,55 +10,56 @@
     --binding-sheet-height: 45dvh;
 
     /* Accent colors - same for both themes */
-    --color-electric: #00d4ff;
-    --color-neon: #00ffcc;
+    --color-electric: #38bdf8;
+    --color-neon: #22d3ee;
     --color-cyber: #8b5cf6;
     --color-warning: #f59e0b;
 
     /* Dark theme colors (default) */
-    --color-bg: #0a0a0a;
-    --color-surface: #2a2a2a;
-    --color-surface-elevated: #363636;
-    --color-text: #ffffff;
-    --color-text-secondary: rgba(255, 255, 255, 0.7);
-    --color-text-muted: rgba(255, 255, 255, 0.6);
-    --color-border: rgba(255, 255, 255, 0.14);
-    --color-border-hover: rgba(255, 255, 255, 0.26);
+    --color-bg: #0f141b;
+    --color-surface: #1a2230;
+    --color-surface-elevated: #232f42;
+    --color-text: #e8eef5;
+    --color-text-secondary: rgba(232, 238, 245, 0.72);
+    --color-text-muted: #8fa3b8;
+    --color-border: rgba(148, 178, 205, 0.18);
+    --color-border-hover: rgba(148, 178, 205, 0.32);
 
     /* Glass morphism */
-    --glass-bg: rgba(42, 42, 42, 0.9);
-    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-bg: rgba(26, 34, 48, 0.92);
+    --glass-border: rgba(148, 178, 205, 0.18);
 
     /* Scrollbar */
     --scrollbar-size: 4px;
-    --scrollbar-track: #2a2a2a;
-    --scrollbar-thumb: #4a4a4a;
-    --scrollbar-thumb-hover: #5a5a5a;
+    --scrollbar-track: #141b25;
+    --scrollbar-thumb: #2a3648;
+    --scrollbar-thumb-hover: #3b4c66;
   }
 
   /* Light theme */
   :root.light {
-    --color-bg: #f8fafc;
+    --color-bg: #faf5ec;
     --color-surface: #ffffff;
-    --color-surface-elevated: #f1f5f9;
-    --color-text: #0f172a;
-    --color-text-secondary: #475569;
-    --color-text-muted: #64748b;
-    --color-border: rgba(15, 23, 42, 0.1);
-    --color-border-hover: rgba(15, 23, 42, 0.2);
+    --color-surface-elevated: #f5eddc;
+    --color-text: #3d3128;
+    --color-text-secondary: #6b5a49;
+    --color-text-muted: #8a7a68;
+    --color-border: #e7dcc8;
+    --color-border-hover: #d9c9ae;
 
     /* Glass morphism - light */
-    --glass-bg: rgba(255, 255, 255, 0.8);
-    --glass-border: rgba(15, 23, 42, 0.1);
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: #e7dcc8;
 
     /* Scrollbar - light */
-    --scrollbar-track: #f1f5f9;
-    --scrollbar-thumb: #cbd5e1;
-    --scrollbar-thumb-hover: #94a3b8;
+    --scrollbar-track: #f5eddc;
+    --scrollbar-thumb: #d9c9ae;
+    --scrollbar-thumb-hover: #c9b18c;
 
     /* Adjusted accent colors for better contrast on light */
-    --color-electric: #007fa5;
-    --color-neon: #00866b;
+    --color-electric: #c96f4a;
+    --color-neon: #cf7a1e;
+    --color-cyber: #a16207;
     --color-warning: #d97706;
   }
 

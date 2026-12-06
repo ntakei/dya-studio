@@ -9,7 +9,7 @@ import type { MouseEvent } from "react";
 import { useLanguage } from "../hooks/useLanguage";
 import { withBasePath } from "../lib/routing";
 const xShareContents = {
-  title: encodeURIComponent("DYA Studio for DYA & ZMK Keyboards"),
+  title: encodeURIComponent("Keypad_Duo Studio for keypad-duo & ZMK Keyboards"),
   link: encodeURIComponent("https://studio.dya.cormoran.works"),
   tags: "dya_studio,dy_kbd",
 };
@@ -42,12 +42,12 @@ export function HomePage() {
           <div className="flex items-center gap-3 flex-1">
             <div className="flex-1">
               <h1 className="text-xl font-medium text-[var(--color-text)] text-center tablet:text-left">
-                {t("Welcome to DYA Studio")}
+                {t("Welcome to Keypad_Duo Studio")}
               </h1>
               <p className="page-header-description text-sm text-[var(--color-text-muted)] mt-1">
                 {language === "ja" ? (
                   <>
-                    DYA Studio は{" "}
+                    Keypad_Duo Studio は{" "}
                     <a
                       href="https://x.com/cormoran707"
                       target="_blank"
@@ -56,7 +56,7 @@ export function HomePage() {
                     >
                       cormoran707
                     </a>{" "}
-                    が設計した DYA キーボードシリーズ向けの、もう一つの{" "}
+                    の DYA Studio をもとにした、keypad-duo 向けの{" "}
                     <a
                       href="https://zmk.studio/"
                       target="_blank"
@@ -69,7 +69,7 @@ export function HomePage() {
                   </>
                 ) : (
                   <>
-                    DYA Studio is yet another{" "}
+                    Keypad_Duo Studio is a{" "}
                     <a
                       href="https://zmk.studio/"
                       target="_blank"
@@ -78,7 +78,7 @@ export function HomePage() {
                     >
                       ZMK Studio
                     </a>{" "}
-                    for DYA keyboard series, designed by{" "}
+                    for the keypad-duo, based on DYA Studio by{" "}
                     <a
                       href="https://x.com/cormoran707"
                       target="_blank"
@@ -115,7 +115,7 @@ export function HomePage() {
         {/* Guide */}
         <div className="glass-card p-6 mb-6">
           <h2 className="text-sm font-medium text-[var(--color-text-secondary)] mb-4">
-            {t("Features - What you can do with DYA Studio")}
+            {t("Features - What you can do with Keypad_Duo Studio")}
           </h2>
           <div className="text-sm text-[var(--color-text-muted)] space-y-4">
             <ul className="list-disc list-outside space-y-2 pl-5">
@@ -155,11 +155,11 @@ export function HomePage() {
             />
             <div>
               <h2 className="text-sm font-medium text-[var(--color-text-secondary)]">
-                {t("Bring your keyboard to DYA Studio")}
+                {t("Bring your keyboard to Keypad_Duo Studio")}
               </h2>
               <p className="text-sm text-[var(--color-text-muted)] mt-2">
                 {t(
-                  "Learn how to make your ZMK keyboard work with DYA Studio, from standard keymap support to custom features.",
+                  "Learn how to make your ZMK keyboard work with Keypad_Duo Studio, from standard keymap support to custom features.",
                 )}
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-2 mt-4">

@@ -80,7 +80,7 @@ test.each([
   (error) => {
     render(localizedSplash("ja", error));
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "別のタブの DYA Studio や他のアプリが使用している可能性があります",
+      "別のタブの Keypad_Duo Studio や他のアプリが使用している可能性があります",
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
       "閉じてからもう一度お試しください",
@@ -120,7 +120,7 @@ test.each([
     render(localizedSplash("ja", error));
     expect(screen.getByRole("alert")).toHaveTextContent(expected);
     expect(screen.getByRole("alert")).not.toHaveTextContent(
-      "別のタブの DYA Studio",
+      "別のタブの Keypad_Duo Studio",
     );
     expect(screen.getByText(error)).toBeInTheDocument();
   },
