@@ -1050,6 +1050,44 @@ const ja: Record<string, string> = {
   "Failed to reset settings": "設定のリセットに失敗しました",
 
   "Custom Subsystems": "カスタムサブシステム",
+  "Reports device information such as the device name and firmware build.":
+    "キーボードの名前やファームウェアのビルド情報などを伝えるための仕組み。",
+  "Watchdog that detects freezes and recovers the firmware.":
+    "フリーズを検出して自動で復旧するための見張り役。",
+  "Settings for the PMW3610 optical sensor. Not used by keypad-duo, whose sensor is the IQS9151.":
+    "PMW3610光学センサーの設定。keypad-duo のセンサーは IQS9151 なので対象外。",
+  "Framework for reading and writing firmware custom settings such as trackpad inertia. Actual changes are made on the Settings tab.":
+    "トラックパッドの慣性など、ファームウェアのカスタム設定を読み書きするための土台。実際の設定変更は「設定」タブで行う。",
+  "Streams pressed keys to the web UI for the live key press display.":
+    "押したキーを Web 画面にリアルタイムで表示するための仕組み。",
+  "Provides the physical key layout used for the keymap preview.":
+    "キーマップ画面のプレビュー表示に使う、キーの物理配置の情報。",
+  "Diagnostics for the key matrix scanning.":
+    "キーの配線（マトリクス）の読み取り状態を診断するための仕組み。",
+  "Combos editable without reflashing, used by the Macro & Combo page.":
+    "コンボをファームウェアの焼き直しなしで編集できる仕組み。マクロ＆コンボ画面で使う。",
+  "Macros editable without reflashing, used by the Macro & Combo page.":
+    "マクロをファームウェアの焼き直しなしで編集できる仕組み。マクロ＆コンボ画面で使う。",
+  "Tap dances editable without reflashing, used by the Macro & Combo page.":
+    "タップダンスをファームウェアの焼き直しなしで編集できる仕組み。マクロ＆コンボ画面で使う。",
+  "Runtime input processors for the trackpad, such as cursor speed scaling. Used by the Trackpad page.":
+    "カーソル速度の倍率など、トラックパッドの入力プロセッサを実行時に変える仕組み。トラックパッド画面で使う。",
+  "Runtime sensor rotation for rotary encoders and sensor orientation. Not included in keypad-duo.":
+    "ロータリーエンコーダーやセンサーの向きの回転設定を実行時に変える仕組み。keypad-duo には入っていない。",
+  "Selects the default layer that is active at startup.":
+    "起動時に有効になるデフォルトレイヤーを決める仕組み。",
+  "Device settings such as power management, used by the Settings tab.":
+    "電源管理などのデバイス設定。設定タブで使う。",
+  "Bluetooth profile management for the paired host slots.":
+    "Bluetoothの接続先プロファイル（ペアリング枠）を管理する仕組み。",
+  "Detects the connected host operating system automatically.":
+    "接続先の OS（Windows や Mac など）を自動で判別する仕組み。",
+  "Developer tools for debugging the firmware.":
+    "ファームウェアのデバッグ用開発者ツール。",
+  "Speeds up loading the keymap on the Keymap tab.":
+    "キーマップ画面の読み込みを高速化する仕組み。",
+  "Settings for the IQS9151 trackpad sensor.":
+    "トラックパッドセンサー IQS9151 の設定。",
   "Available custom firmware subsystems and their web interfaces":
     "利用可能なカスタムファームウェアサブシステムと Web インターフェース",
   "Close dialog": "ダイアログを閉じる",

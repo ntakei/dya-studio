@@ -66,6 +66,49 @@ const SUPPORTED_SUBSYSTEM_IDENTIFIERS = new Set<string>([
 
 type Subsystem = ListCustomSubsystemResponse["subsystems"][number];
 
+// Keypad_Duo Studio: one-line explanations for known subsystem identifiers,
+// shown under each card so users can tell what the subsystem does.
+const SUBSYSTEM_DESCRIPTIONS: Record<string, string> = {
+  "zmk__device_info":
+    "Reports device information such as the device name and firmware build.",
+  "cormoran__watchdog":
+    "Watchdog that detects freezes and recovers the firmware.",
+  "cormoran__pmw3610":
+    "Settings for the PMW3610 optical sensor. Not used by keypad-duo, whose sensor is the IQS9151.",
+  cormoran_custom_settings:
+    "Framework for reading and writing firmware custom settings such as trackpad inertia. Actual changes are made on the Settings tab.",
+  "zmk__input_stream":
+    "Streams pressed keys to the web UI for the live key press display.",
+  "cormoran__physical_layouts":
+    "Provides the physical key layout used for the keymap preview.",
+  "zmk__physical_layouts":
+    "Provides the physical key layout used for the keymap preview.",
+  "cormoran__kscan_diagnostics":
+    "Diagnostics for the key matrix scanning.",
+  "cormoran__runtime_combo":
+    "Combos editable without reflashing, used by the Macro & Combo page.",
+  "cormoran__runtime_macro":
+    "Macros editable without reflashing, used by the Macro & Combo page.",
+  "cormoran__runtime_tapdance":
+    "Tap dances editable without reflashing, used by the Macro & Combo page.",
+  cormoran_rip:
+    "Runtime input processors for the trackpad, such as cursor speed scaling. Used by the Trackpad page.",
+  cormoran_rsr:
+    "Runtime sensor rotation for rotary encoders and sensor orientation. Not included in keypad-duo.",
+  "cormoran__default_layer":
+    "Selects the default layer that is active at startup.",
+  "zmk__settings":
+    "Device settings such as power management, used by the Settings tab.",
+  cormoran_ble:
+    "Bluetooth profile management for the paired host slots.",
+  "cormoran__os_detection":
+    "Detects the connected host operating system automatically.",
+  "cormoran__devtool": "Developer tools for debugging the firmware.",
+  "cormoran__fast_keymap": "Speeds up loading the keymap on the Keymap tab.",
+  "cormoran__iqs9151": "Settings for the IQS9151 trackpad sensor.",
+};
+
+
 // Store an irreversible URL digest rather than a firmware-provided external
 // URL. The digest still lets us match the exact URL the user approved without
 // leaving their approval history as clear text in browser storage.
@@ -385,6 +428,11 @@ function SubsystemCard({ subsystem, onLinkClick }: SubsystemCardProps) {
               index: subsystem.index,
             })}
           </p>
+          {SUBSYSTEM_DESCRIPTIONS[subsystem.identifier] && (
+            <p className="text-xs text-[var(--color-text-secondary)] mt-1">
+              {t(SUBSYSTEM_DESCRIPTIONS[subsystem.identifier])}
+            </p>
+          )}
         </div>
       </div>
 

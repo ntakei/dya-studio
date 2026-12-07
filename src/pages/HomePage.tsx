@@ -1,15 +1,8 @@
 import {
-  IconBrandX,
   IconInfoCircle,
 } from "@tabler/icons-react";
 
 import { useLanguage } from "../hooks/useLanguage";
-const xShareContents = {
-  title: encodeURIComponent("Keypad_Duo Studio for keypad-duo & ZMK Keyboards"),
-  link: encodeURIComponent("https://studio.dya.cormoran.works"),
-  tags: "dya_studio,dy_kbd",
-};
-const xShareUrl = `https://twitter.com/intent/tweet?text=${xShareContents.title}&url=${xShareContents.link}&hashtags=${xShareContents.tags}`;
 
 
 export function HomePage() {
@@ -72,17 +65,6 @@ export function HomePage() {
                 )}
               </p>
             </div>
-          </div>
-          <div className="ml-auto">
-            <a
-              href={xShareUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center px-3 py-1 rounded bg-[var(--color-electric)] text-white hover:bg-[var(--color-neon)] transition-colors text-xs font-semibold"
-              aria-label={t("Share on X")}
-            >
-              {t("Share on X")} <IconBrandX size={16} className="ml-1" />
-            </a>
           </div>
         </div>
         <div className="mb-4 text-xs text-[var(--color-text-muted)] flex items-center gap-1">
