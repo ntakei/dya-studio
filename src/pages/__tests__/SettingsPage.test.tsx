@@ -173,7 +173,10 @@ it("removes stale values, timeout portals and editors on unsupported reconnect b
   expect(
     screen.queryByText("Current Settings by Device", { exact: false }),
   ).not.toBeInTheDocument();
-  expect(screen.queryByText("Advanced Settings")).not.toBeInTheDocument();
+  // Keypad_Duo Studio: the Advanced Settings section stays available
+  // without the settings RPC subsystem (custom settings are separate);
+  // it is collapsed, so no stale editors are shown.
+  expect(screen.queryByText("Advanced Settings")).toBeInTheDocument();
   expect(
     screen.queryByRole("button", { name: "Custom value..." }),
   ).not.toBeInTheDocument();

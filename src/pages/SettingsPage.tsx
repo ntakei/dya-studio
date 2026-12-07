@@ -688,7 +688,6 @@ function SettingsSessionPage({ settings }: { settings: UseSettingsReturn }) {
               )}
             </div>
 
-            <AdvancedSettingsSection />
           </div>
         ) : (
           !connection.isConnected && (
@@ -698,6 +697,16 @@ function SettingsSessionPage({ settings }: { settings: UseSettingsReturn }) {
               </p>
             </div>
           )
+        )}
+
+        {/* Keypad_Duo Studio: the custom-settings editor only needs the
+            custom settings subsystem, so show it whenever a device is
+            connected — even when the settings RPC subsystem is unavailable
+            (keypad-duo firmware has custom settings but no settings-rpc). */}
+        {connection.isConnected && (
+          <div className="mt-6">
+            <AdvancedSettingsSection />
+          </div>
         )}
 
         {/* Danger Zone: a full factory reset that wipes every persisted
