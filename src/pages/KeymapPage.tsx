@@ -1499,12 +1499,6 @@ export function KeymapPage() {
             )}
 
             {/* Sensor Rotation Configuration */}
-            {!sensorRotate.isAvailable && (
-              <UnsupportedFeatureCard
-                title={t("Rotary Encoder Configuration")}
-              />
-            )}
-
             {sensorRotate.isAvailable && currentLayer && (
               <div className="mt-6">
                 <SensorRotationConfig

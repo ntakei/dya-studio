@@ -1,13 +1,9 @@
 import {
-  IconBook,
-  IconExternalLink,
   IconBrandX,
   IconInfoCircle,
 } from "@tabler/icons-react";
-import type { MouseEvent } from "react";
 
 import { useLanguage } from "../hooks/useLanguage";
-import { withBasePath } from "../lib/routing";
 const xShareContents = {
   title: encodeURIComponent("Keypad_Duo Studio for keypad-duo & ZMK Keyboards"),
   link: encodeURIComponent("https://studio.dya.cormoran.works"),
@@ -15,21 +11,6 @@ const xShareContents = {
 };
 const xShareUrl = `https://twitter.com/intent/tweet?text=${xShareContents.title}&url=${xShareContents.link}&hashtags=${xShareContents.tags}`;
 
-function navigateWithinApp(event: MouseEvent<HTMLAnchorElement>, path: string) {
-  if (
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  ) {
-    return;
-  }
-
-  event.preventDefault();
-  window.history.pushState(null, "", withBasePath(path));
-  window.dispatchEvent(new PopStateEvent("popstate"));
-}
 
 export function HomePage() {
   const { language, t } = useLanguage();
@@ -146,46 +127,6 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Developer resources */}
-        <div className="glass-card p-6 mb-6">
-          <div className="flex items-start gap-3">
-            <IconBook
-              size={22}
-              className="text-[var(--color-electric)] flex-shrink-0 mt-0.5"
-            />
-            <div>
-              <h2 className="text-sm font-medium text-[var(--color-text-secondary)]">
-                {t("Bring your keyboard to Keypad_Duo Studio")}
-              </h2>
-              <p className="text-sm text-[var(--color-text-muted)] mt-2">
-                {t(
-                  "Learn how to make your ZMK keyboard work with Keypad_Duo Studio, from standard keymap support to custom features.",
-                )}
-              </p>
-              <div className="flex flex-wrap gap-x-4 gap-y-2 mt-4">
-                <a
-                  href="/developer-guide"
-                  onClick={(event) =>
-                    navigateWithinApp(event, "/developer-guide")
-                  }
-                  className="inline-flex items-center gap-1 underline text-sm text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors"
-                >
-                  <IconBook size={16} />
-                  {t("Developer Guide")}
-                </a>
-                <a
-                  href="https://note.com/cormoran/n/n888c547fc99b"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 underline text-sm text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors"
-                >
-                  <IconExternalLink size={16} />
-                  {t("Read the note article")}
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
 
       </div>
     </div>

@@ -8,7 +8,6 @@ import {
   IconPointer,
   IconPuzzle,
   IconSettings,
-  IconStethoscope,
 } from "@tabler/icons-react";
 
 import { SplashScreen } from "./components/SplashScreen";
@@ -33,7 +32,6 @@ import { KeymapPage } from "./pages/KeymapPage";
 import { TrackballPage } from "./pages/TrackballPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { CustomSubsystemsPage } from "./pages/CustomSubsystemsPage";
-import { TroubleshootingPage } from "./pages/TroubleshootingPage";
 import { AbyssCallbackPage } from "./pages/AbyssCallbackPage";
 import { OAUTH_CALLBACK_PATH } from "./lib/abyss/abyssOAuth";
 import { useLanguage } from "./hooks/useLanguage";
@@ -81,12 +79,6 @@ function getTabs(t: (key: string) => string): TabItem[] {
       label: t("Settings"),
       icon: <IconSettings size={18} />,
       content: <SettingsPage />,
-    },
-    {
-      id: "troubleshooting",
-      label: t("Troubleshooting"),
-      icon: <IconStethoscope size={18} />,
-      content: <TroubleshootingPage />,
     },
     {
       id: "subsystems",
@@ -258,8 +250,6 @@ function AppContent() {
                 onConnect={connection.onConnect}
                 isConnecting={connection.isLoading}
                 error={connection.error}
-                onShowReleaseNotes={() => navigatePath(RELEASE_NOTES_PATH)}
-                onShowDeveloperGuide={() => navigatePath(DEVELOPER_GUIDE_PATH)}
                 onShowFirmwareEditor={() => navigatePath(FIRMWARE_EDITOR_PATH)}
               />
             </motion.div>

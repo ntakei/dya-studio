@@ -8,7 +8,6 @@ import { hasAcceptedNotice } from "../lib/connectionNoticeStorage";
 import { LanguageToggle } from "./LanguageToggle";
 import { ThemeSelect } from "./ThemeSelect";
 import { useLanguage } from "../hooks/useLanguage";
-import { getCurrentVersion } from "../i18n/releaseNotes";
 import { EditorTooltip } from "./EditorTooltip";
 import { connectionErrorMessage } from "../lib/connectionError";
 import { useTheme } from "../hooks/useTheme";
@@ -20,10 +19,6 @@ interface SplashScreenProps {
   onConnect: (method: ConnectionMethod) => void;
   isConnecting: boolean;
   error: string | null;
-  /** Navigate to the standalone release notes page. */
-  onShowReleaseNotes: () => void;
-  /** Navigate to the connection-free keyboard developer guide. */
-  onShowDeveloperGuide: () => void;
   /** Navigate to the connection-free firmware editor, when wired. */
   onShowFirmwareEditor?: () => void;
 }
@@ -80,13 +75,10 @@ export function SplashScreen({
   onConnect,
   isConnecting,
   error,
-  onShowReleaseNotes,
-  onShowDeveloperGuide,
   onShowFirmwareEditor,
 }: SplashScreenProps) {
   const { t } = useLanguage();
   const { theme } = useTheme();
-  const version = getCurrentVersion();
   // Dialog state
   const [showNotice, setShowNotice] = useState(false);
   const [pendingMethod, setPendingMethod] = useState<ConnectionMethod | null>(
@@ -273,15 +265,6 @@ export function SplashScreen({
             transition={{ delay: 1.2 }}
           >
             <a
-              href="/release-notes"
-              onClick={(event) => navigateLink(event, onShowReleaseNotes)}
-              className="hover:text-[var(--color-electric)] transition-colors underline"
-            >
-              {version
-                ? t("Release notes ({{version}})", { version })
-                : t("Release notes")}
-            </a>
-            <a
               href="https://dya-studio-dev.cormoran707.workers.dev"
               target="_blank"
               rel="noopener noreferrer"
@@ -331,13 +314,6 @@ export function SplashScreen({
         animate={{ opacity: 1 }}
         transition={{ delay: 1.1 }}
       >
-        <a
-          href="/developer-guide"
-          onClick={(event) => navigateLink(event, onShowDeveloperGuide)}
-          className="hover:text-[var(--color-electric)] transition-colors underline"
-        >
-          {t("Keyboard developer guide")}
-        </a>
         {onShowFirmwareEditor && (
           <a
             href="/firmware-editor"

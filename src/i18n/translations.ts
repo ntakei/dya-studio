@@ -664,14 +664,14 @@ const ja: Record<string, string> = {
   "Swap X and Y axes": "X 軸と Y 軸を入れ替えます",
   "Temporary Layer": "一時レイヤー",
   "Auto-activate layer when trackball is in use":
-    "トラックボール使用時にレイヤーを自動で有効化します",
+    "トラックパッド使用時にレイヤーを自動で有効化します",
   "Target Layer": "対象レイヤー",
   "Activation Delay": "有効化遅延",
   "Delay before activating layer when trackball moves":
-    "トラックボール移動時にレイヤーを有効化するまでの遅延",
+    "トラックパッド移動時にレイヤーを有効化するまでの遅延",
   "Deactivation Delay": "無効化遅延",
   "Delay before deactivating layer when trackball stops":
-    "トラックボール停止時にレイヤーを無効化するまでの遅延",
+    "トラックパッド停止時にレイヤーを無効化するまでの遅延",
 
   "BLE Connections": "BLE 接続",
   "Manage Bluetooth upstream connections":
@@ -1009,7 +1009,7 @@ const ja: Record<string, string> = {
     "センサーの取り付け方向に応じた軸のマッピングです。",
   "Power & Rest Mode": "省電力・レストモード",
   "Idle downshift stages that reduce sensor polling and power use while the trackball is not moving.":
-    "トラックボールが動いていない間にセンサーのポーリング頻度と消費電力を段階的に下げるアイドル設定です。",
+    "トラックパッドが動いていない間にセンサーのポーリング頻度と消費電力を段階的に下げるアイドル設定です。",
   Reporting: "レポート",
   "How often motion reports are sent to the host.":
     "ホストへ動きのレポートを送信する頻度です。",
@@ -1477,7 +1477,7 @@ const ja: Record<string, string> = {
   "Min repress gap": "最小再押下間隔",
   Chatter: "チャタリング",
 
-  "Trackball Sensor (PMW3610)": "トラックボールセンサー (PMW3610)",
+  "Trackball Sensor (PMW3610)": "トラックパッドセンサー (PMW3610)",
   "Optical sensor health and surface diagnostics":
     "光学センサーの状態と表面診断",
   "Refresh sensor info": "センサー情報を更新",
@@ -1562,15 +1562,15 @@ const ja: Record<string, string> = {
   // Feature docs (DocTip) — Processors
   "What are Processors?": "プロセッサとは？",
   "Input processors transform trackball motion before it becomes pointer or scroll output, and can be turned on per layer.":
-    "入力プロセッサは、トラックボールの動きをポインタやスクロール出力になる前に変換し、レイヤーごとに有効化できます。",
+    "入力プロセッサは、トラックパッドの動きをポインタやスクロール出力になる前に変換し、レイヤーごとに有効化できます。",
   "Switch the trackball between moving the cursor and scrolling":
-    "トラックボールをカーソル移動とスクロールで切り替える",
+    "トラックパッドをカーソル移動とスクロールで切り替える",
   "Adjust sensitivity, or swap and invert the axes":
     "感度を調整したり、軸を入れ替え・反転したりする",
   "Choose which layers each processor is active on":
     "各プロセッサを有効にするレイヤーを選ぶ",
   "Optionally hold a temporary layer while the trackball moves":
-    "トラックボールの動作中に一時レイヤーを保持する（任意）",
+    "トラックパッドの動作中に一時レイヤーを保持する（任意）",
 
   // Feature docs (DocTip) — Default layers
   "What are Default Layers?": "デフォルトレイヤーとは？",
@@ -1589,7 +1589,7 @@ const ja: Record<string, string> = {
   // Feature docs (DocTip) — PMW3610 driver
   "What is the PMW3610 driver?": "PMW3610 ドライバとは？",
   "PMW3610 is the optical sensor inside the trackball. Its driver exposes low-level tuning for how motion is read.":
-    "PMW3610 はトラックボール内部の光学センサです。ドライバは動きの読み取り方を低レベルで調整する項目を提供します。",
+    "PMW3610 はトラックパッド内部の光学センサです。ドライバは動きの読み取り方を低レベルで調整する項目を提供します。",
   "Typical settings": "主な設定",
   "CPI / sensitivity of the sensor": "センサの CPI／感度",
   "Orientation, axis rotation, and inversion": "向き・軸の回転・反転",
