@@ -957,6 +957,26 @@ const ja: Record<string, string> = {
   "Blue: saved, but changed from the default. Reset restores the default.":
     "青: 保存済みだがデフォルトから変更されています。リセットでデフォルトに戻ります。",
   "Advanced Settings": "詳細設定",
+  "Cursor inertia strength (0-1000). Smaller values glide less after you lift your finger; 0 stops the cursor as soon as you let go.":
+    "カーソルの慣性の強さ（0〜1000）。小さいほど指を離した後に滑らなくなり、0で離した瞬間に止まる。",
+  "Scroll inertia strength (0-1000). Smaller values stop the scroll sooner after a flick.":
+    "スクロールの慣性の強さ（0〜1000）。小さいほど、弾いた後にすぐ止まる。",
+  "Combo window in milliseconds: how long you can take between pressing the keys that make up a combo.":
+    "コンボの受付時間（ミリ秒）。コンボを構成するキーを押す間隔がこの時間内ならコンボとして成立する。",
+  "When on, the keys of a fired combo are released slowly.":
+    "オンにすると、コンボ成立後にキーをゆっくり離す動作になる。",
+  "Idle time in milliseconds that must pass before a combo can fire. Helps prevent accidental combos while typing.":
+    "コンボが効くようになるまでに必要な、何も押していない時間（ミリ秒）。タイプ中の誤発を防ぐ。",
+  "How long each key press lasts when a runtime macro plays back, in milliseconds.":
+    "マクロ再生時に各キーを押す長さ（ミリ秒）。",
+  "Tap dance window in milliseconds: taps within this interval are counted as consecutive taps.":
+    "タップダンスの判定時間（ミリ秒）。この時間内の連続タップを2回押し・3回押しとして数える。",
+  "Internal counter for assigning tap dance IDs. Do not edit by hand.":
+    "タップダンスのID割り当て用の内部カウンタ。手で変えないこと。",
+  "Stored tap dance definitions (internal data). Edit them on the Macro & Combo page instead of here.":
+    "タップダンスの定義データ（内部用）。編集はマクロ＆コンボ画面で行うこと。",
+  "Input processor settings data such as cursor speed scaling. Edit it on the Trackpad page instead of here.":
+    "カーソル速度の倍率など、入力プロセッサの設定データ。編集はトラックパッド画面で行うこと。",
   "Changes are written to keyboard memory after a short delay. Save a section to persist them.":
     "変更は少し遅れてキーボードのメモリに書き込まれます。永続化するにはセクションを保存してください。",
   Reload: "再読み込み",

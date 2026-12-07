@@ -145,6 +145,49 @@ const PMW3610_SETTING_GROUPS: SettingGroupDef[] = [
   },
 ];
 
+// Keypad_Duo Studio: plain-language descriptions for custom settings,
+// keyed by "<subsystem identifier>:<field>". "<id>:*" is the fallback for
+// a subsystem's remaining fields; "<id>:<prefix>/*" matches keyspace keys
+// such as "tapdance/3".
+const SETTING_DESCRIPTIONS: Record<string, string> = {
+  "cormoran__iqs9151:cursor_inertia_decay":
+    "Cursor inertia strength (0-1000). Smaller values glide less after you lift your finger; 0 stops the cursor as soon as you let go.",
+  "cormoran__iqs9151:scroll_inertia_decay":
+    "Scroll inertia strength (0-1000). Smaller values stop the scroll sooner after a flick.",
+  "cormoran__runtime_combo:timeout_ms":
+    "Combo window in milliseconds: how long you can take between pressing the keys that make up a combo.",
+  "cormoran__runtime_combo:slow_release":
+    "When on, the keys of a fired combo are released slowly.",
+  "cormoran__runtime_combo:require_prior_idle_ms":
+    "Idle time in milliseconds that must pass before a combo can fire. Helps prevent accidental combos while typing.",
+  "cormoran__runtime_macro:tap_ms":
+    "How long each key press lasts when a runtime macro plays back, in milliseconds.",
+  "cormoran__runtime_tapdance:timeout_ms":
+    "Tap dance window in milliseconds: taps within this interval are counted as consecutive taps.",
+  "cormoran__runtime_tapdance:next_id":
+    "Internal counter for assigning tap dance IDs. Do not edit by hand.",
+  "cormoran__runtime_tapdance:slots":
+    "Stored tap dance definitions (internal data). Edit them on the Macro & Combo page instead of here.",
+  "cormoran__runtime_tapdance:tapdance/*":
+    "Stored tap dance definitions (internal data). Edit them on the Macro & Combo page instead of here.",
+  "cormoran_rip:*":
+    "Input processor settings data such as cursor speed scaling. Edit it on the Trackpad page instead of here.",
+};
+
+function lookupSettingDescription(
+  identifier: string,
+  field: string,
+): string | undefined {
+  const direct = SETTING_DESCRIPTIONS[`${identifier}:${field}`];
+  if (direct) return direct;
+  if (field.includes("/")) {
+    const viaPrefix =
+      SETTING_DESCRIPTIONS[`${identifier}:${field.split("/")[0]}/*`];
+    if (viaPrefix) return viaPrefix;
+  }
+  return SETTING_DESCRIPTIONS[`${identifier}:*`];
+}
+
 const PMW3610_FIELD_DESCRIPTIONS: Record<string, string> = {
   cpi: "Sensor resolution in counts per inch. Higher values move the cursor faster for the same physical motion.",
   swap_xy: "Swap the X and Y axes.",
@@ -1333,6 +1376,13 @@ export function CustomSettingsSectionCard({
                 layers={layers}
                 behaviors={behaviors}
                 customSettings={customSettings}
+                describeField={(field) => {
+                  const description = lookupSettingDescription(
+                    section.identifier,
+                    field,
+                  );
+                  return description ? t(description) : undefined;
+                }}
               />
             </div>
           )}

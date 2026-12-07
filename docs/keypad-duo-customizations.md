@@ -34,6 +34,7 @@
 ## 説明の追加（2026-12-07）
 
 - カスタムサブシステム画面の各カードに、サブシステム識別子ごとの1行説明を表示するようにした（CustomSubsystemsPage.tsx の SUBSYSTEM_DESCRIPTIONS、対象は既知の識別子19件。未知の識別子には説明なし）
+- 設定画面「詳細設定」の各設定項目にも説明を表示するようにした（AdvancedSettingsSection.tsx の SETTING_DESCRIPTIONS、サブシステム識別子＋キー名で引く。対象は iqs9151 の慣性2件、runtime_combo 3件、runtime_macro 1件、runtime_tapdance、cormoran_rip）
 
 ## 表記の変更（2026-12-07）
 
