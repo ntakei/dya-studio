@@ -257,22 +257,6 @@ export function SplashScreen({
             </div>
           </div>
 
-          {/* Release and preview links */}
-          <motion.div
-            className="flex flex-col items-center gap-2 mt-2 text-xs text-[var(--color-text-muted)]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.2 }}
-          >
-            <a
-              href="https://dya-studio-dev.cormoran707.workers.dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[var(--color-electric)] transition-colors underline"
-            >
-              {t("Try the Beta version")}
-            </a>
-          </motion.div>
         </motion.div>
       </motion.div>
       {/* Loading indicator */}
