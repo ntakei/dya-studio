@@ -168,3 +168,105 @@ it("refreshes RAM previews without treating dirty details as a saved discard bas
   });
   expect(result.current.macroDetails.size).toBe(0);
 });
+
+it("coalesces loads requested mid-flight into one trailing reload", async () => {
+  // Regression: a load requested while another was in flight used to be
+  // silently dropped, leaving renameMacro's post-rename reload (and thus
+  // the editor's slot lookup) working from a stale list.
+  let listCount = 0;
+  let releaseFirst!: () => void;
+  mockCall.mockImplementation(async (req: Record<string, unknown>) => {
+    if (req.listMacros) {
+      listCount++;
+      if (listCount === 1) {
+        await new Promise<void>((resolve) => {
+          releaseFirst = resolve;
+        });
+        return {
+          listMacros: {
+            macros: [{ slot: 1, name: "Before" }],
+            maxMacroBytes: 64,
+            maxNameLength: 64,
+          },
+        };
+      }
+      return {
+        listMacros: {
+          macros: [{ slot: 1, name: "After" }],
+          maxMacroBytes: 64,
+          maxNameLength: 64,
+        },
+      };
+    }
+    if (req.getMacroGlobalSettings)
+      return { getMacroGlobalSettings: { settings: { tapMs: 0 } } };
+    return {};
+  });
+  const { result } = renderHook(() => useRuntimeMacro({ autoLoad: false }));
+
+  let first!: Promise<void>;
+  let second!: Promise<void>;
+  let third!: Promise<void>;
+  act(() => {
+    first = result.current.loadMacros();
+    second = result.current.loadMacros();
+    third = result.current.loadMacros();
+  });
+  await act(async () => {
+    releaseFirst();
+    await Promise.all([first, second, third]);
+  });
+
+  // The two mid-flight requests coalesced into exactly one trailing reload,
+  // and every caller resolved only after the fresh list landed.
+  expect(listMacrosCalls()).toHaveLength(2);
+  expect(result.current.macros.map((macro) => macro.name)).toEqual(["After"]);
+  expect(result.current.getMacroName(1)).toBe("After");
+  expect(result.current.getMacroSlot("After")).toBe(1);
+});
+
+it("shares one getMacro read per slot without dropping other slots", async () => {
+  let releaseSlot1!: () => void;
+  mockCall.mockImplementation(async (req: { getMacro?: { slot: number } }) => {
+    if (req.getMacro?.slot === 1) {
+      await new Promise<void>((resolve) => {
+        releaseSlot1 = resolve;
+      });
+      return {
+        getMacro: {
+          macro: { slot: 1, name: "One", steps: [], encodedSize: 0 },
+        },
+      };
+    }
+    if (req.getMacro?.slot === 2) {
+      return {
+        getMacro: {
+          macro: { slot: 2, name: "Two", steps: [], encodedSize: 0 },
+        },
+      };
+    }
+    return {};
+  });
+  const { result } = renderHook(() => useRuntimeMacro({ autoLoad: false }));
+
+  let firstRead!: Promise<unknown>;
+  let duplicateRead!: Promise<unknown>;
+  act(() => {
+    firstRead = result.current.getMacro(1);
+    duplicateRead = result.current.getMacro(1);
+  });
+  // A read for another slot proceeds while slot 1 is still in flight
+  // (previously it was dropped and returned null).
+  await act(async () => {
+    await expect(result.current.getMacro(2)).resolves.toMatchObject({
+      name: "Two",
+    });
+  });
+  await act(async () => {
+    releaseSlot1();
+    await expect(firstRead).resolves.toMatchObject({ name: "One" });
+    await expect(duplicateRead).resolves.toMatchObject({ name: "One" });
+  });
+  const getMacroCalls = mockCall.mock.calls.filter(([req]) => req?.getMacro);
+  expect(getMacroCalls).toHaveLength(2);
+});

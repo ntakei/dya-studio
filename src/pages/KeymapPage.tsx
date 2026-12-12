@@ -269,7 +269,6 @@ export function KeymapPage() {
   const handleMacroAutoSelected = useCallback(() => undefined, []);
 
   const macroEditor = useMacroEditor({
-    immediate: true,
     runtimeMacro,
     keymap,
     layers: layersForSelector,

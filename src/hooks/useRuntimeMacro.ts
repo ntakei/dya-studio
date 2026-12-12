@@ -34,6 +34,8 @@ export interface UseRuntimeMacroReturn {
   loadMacros: () => Promise<void>;
   getMacro: (slot: number) => Promise<MacroDetail | null>;
   getMacroSlot: (name: string) => number | null;
+  /** Name currently listed for a slot, read from the freshest list state. */
+  getMacroName: (slot: number) => string | null;
   createMacro: (name: string, steps?: MacroStep[]) => Promise<boolean>;
   deleteMacro: (name: string) => Promise<boolean>;
   renameMacro: (oldName: string, newName: string) => Promise<boolean>;
@@ -185,73 +187,89 @@ export function useRuntimeMacro(
     [callRpc],
   );
 
-  const loadInFlightRef = useRef(false);
-  const loadMacros = useCallback(async () => {
+  const loadInFlightRef = useRef<Promise<void> | null>(null);
+  const loadTrailingRef = useRef<Promise<void> | null>(null);
+  const loadMacros = useCallback(async (): Promise<void> => {
     if (!ready) {
       setMacros([]);
       setMacroDetails(new Map());
       setGlobalSettings(null);
       return;
     }
-    // Don't start another load while one is still in flight. When locked, the
-    // list RPCs are parked by the unlock gate (pending until unlock/cancel);
-    // without this guard a re-triggered auto-load would keep firing requests.
-    if (loadInFlightRef.current) return;
-    loadInFlightRef.current = true;
+    // Don't run loads concurrently: when locked, the list RPCs are parked by
+    // the unlock gate (pending until unlock/cancel), and a re-triggered
+    // auto-load must not keep firing requests. But silently dropping a load
+    // requested mid-flight left callers (e.g. renameMacro's post-rename
+    // reload) looking at a stale list, so coalesce such requests into
+    // exactly one trailing reload that runs after the current one and
+    // return its promise.
+    if (loadInFlightRef.current) {
+      loadTrailingRef.current ??= loadInFlightRef.current.then(() => {
+        loadTrailingRef.current = null;
+        return loadMacros();
+      });
+      return loadTrailingRef.current;
+    }
+    const run = (async () => {
+      setIsLoading(true);
+      setError(null);
 
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const listResponse = await callRpc(Request.create({ listMacros: {} }));
-      if (listResponse?.listMacros) {
-        const summaries = listResponse.listMacros.macros;
-        const details = new Map<number, MacroDetail>();
-        for (const summary of summaries) {
-          const detail = await callRpc(
-            Request.create({ getMacro: { slot: summary.slot } }),
-          );
-          if (detail?.getMacro?.macro) {
-            details.set(summary.slot, detail.getMacro.macro);
-            if (!summary.hasUnsavedChanges)
-              savedMacros.current.set(
-                summary.name,
-                JSON.parse(JSON.stringify(detail.getMacro.macro)),
-              );
+      try {
+        const listResponse = await callRpc(Request.create({ listMacros: {} }));
+        if (listResponse?.listMacros) {
+          const summaries = listResponse.listMacros.macros;
+          const details = new Map<number, MacroDetail>();
+          for (const summary of summaries) {
+            const detail = await callRpc(
+              Request.create({ getMacro: { slot: summary.slot } }),
+            );
+            if (detail?.getMacro?.macro) {
+              details.set(summary.slot, detail.getMacro.macro);
+              if (!summary.hasUnsavedChanges)
+                savedMacros.current.set(
+                  summary.name,
+                  JSON.parse(JSON.stringify(detail.getMacro.macro)),
+                );
+            }
           }
+          setMacroDetails(details);
+          const nextMacros = summaries.map((entry) =>
+            restoredMacros.current.has(entry.name)
+              ? { ...entry, hasUnsavedChanges: false }
+              : entry,
+          );
+          macroListRef.current = nextMacros;
+          setMacros(nextMacros);
+          setMaxMacroBytes(listResponse.listMacros.maxMacroBytes || 64);
+          setMaxNameLength(listResponse.listMacros.maxNameLength || 64);
         }
-        setMacroDetails(details);
-        const nextMacros = summaries.map((entry) =>
-          restoredMacros.current.has(entry.name)
-            ? { ...entry, hasUnsavedChanges: false }
-            : entry,
-        );
-        macroListRef.current = nextMacros;
-        setMacros(nextMacros);
-        setMaxMacroBytes(listResponse.listMacros.maxMacroBytes || 64);
-        setMaxNameLength(listResponse.listMacros.maxNameLength || 64);
-      }
 
-      const settingsResponse = await callRpc(
-        Request.create({ getMacroGlobalSettings: {} }),
-      );
-      if (settingsResponse?.getMacroGlobalSettings?.settings) {
-        const settings = settingsResponse.getMacroGlobalSettings.settings;
-        if (savedTapMs.current === null && settings)
-          savedTapMs.current = settings.tapMs;
-        currentTapMs.current = settings?.tapMs ?? 0;
-        setGlobalSettings(settings);
+        const settingsResponse = await callRpc(
+          Request.create({ getMacroGlobalSettings: {} }),
+        );
+        if (settingsResponse?.getMacroGlobalSettings?.settings) {
+          const settings = settingsResponse.getMacroGlobalSettings.settings;
+          if (savedTapMs.current === null && settings)
+            savedTapMs.current = settings.tapMs;
+          currentTapMs.current = settings?.tapMs ?? 0;
+          setGlobalSettings(settings);
+        }
+      } catch (err) {
+        console.error("Failed to load runtime macros:", err);
+        setError(
+          `Failed to load runtime macros: ${
+            err instanceof Error ? err.message : "Unknown error"
+          }`,
+        );
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err) {
-      console.error("Failed to load runtime macros:", err);
-      setError(
-        `Failed to load runtime macros: ${
-          err instanceof Error ? err.message : "Unknown error"
-        }`,
-      );
+    })();
+    loadInFlightRef.current = run;
+    try {
+      await run;
     } finally {
-      setIsLoading(false);
-      loadInFlightRef.current = false;
+      if (loadInFlightRef.current === run) loadInFlightRef.current = null;
     }
   }, [callRpc, ready]);
 
@@ -261,32 +279,46 @@ export function useRuntimeMacro(
     [],
   );
 
-  const getMacroInFlightRef = useRef(false);
-  const getMacro = useCallback(
-    async (slot: number): Promise<MacroDetail | null> => {
-      // As with loadMacros: don't stack another request while one is still in
-      // flight. When locked this RPC is parked by the unlock gate, so an
-      // auto-select re-fire must not keep issuing getMacro requests.
-      if (getMacroInFlightRef.current) return null;
-      getMacroInFlightRef.current = true;
-      setIsLoading(true);
-      setError(null);
+  const getMacroName = useCallback(
+    (slot: number) =>
+      macroListRef.current.find((macro) => macro.slot === slot)?.name ?? null,
+    [],
+  );
 
-      try {
-        const response = await callRpc(Request.create({ getMacro: { slot } }));
-        return response?.getMacro?.macro ?? null;
-      } catch (err) {
-        console.error("Failed to get runtime macro:", err);
-        setError(
-          `Failed to get runtime macro: ${
-            err instanceof Error ? err.message : "Unknown error"
-          }`,
-        );
-        return null;
-      } finally {
-        setIsLoading(false);
-        getMacroInFlightRef.current = false;
-      }
+  const getMacroInFlightRef = useRef(
+    new Map<number, Promise<MacroDetail | null>>(),
+  );
+  const getMacro = useCallback(
+    (slot: number): Promise<MacroDetail | null> => {
+      // Share one in-flight read per slot: when locked this RPC is parked by
+      // the unlock gate, so an auto-select re-fire must not keep issuing
+      // getMacro requests for the same slot. Reads for other slots proceed
+      // independently instead of being dropped with a null result.
+      const inFlight = getMacroInFlightRef.current.get(slot);
+      if (inFlight) return inFlight;
+      const run = (async (): Promise<MacroDetail | null> => {
+        setIsLoading(true);
+        setError(null);
+        try {
+          const response = await callRpc(
+            Request.create({ getMacro: { slot } }),
+          );
+          return response?.getMacro?.macro ?? null;
+        } catch (err) {
+          console.error("Failed to get runtime macro:", err);
+          setError(
+            `Failed to get runtime macro: ${
+              err instanceof Error ? err.message : "Unknown error"
+            }`,
+          );
+          return null;
+        } finally {
+          setIsLoading(false);
+          getMacroInFlightRef.current.delete(slot);
+        }
+      })();
+      getMacroInFlightRef.current.set(slot, run);
+      return run;
     },
     [callRpc],
   );
@@ -581,6 +613,7 @@ export function useRuntimeMacro(
     loadMacros,
     getMacro,
     getMacroSlot,
+    getMacroName,
     createMacro,
     deleteMacro,
     renameMacro,

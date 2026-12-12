@@ -354,7 +354,7 @@ describe("useMacroEditor", () => {
     }
   });
 
-  it("keeps an empty immediate name draft while the user replaces the name", async () => {
+  it("keeps an empty name draft while the user replaces the name", async () => {
     const getMacro = jest.fn().mockResolvedValue({
       slot: 3,
       name: "Draft",
@@ -369,7 +369,6 @@ describe("useMacroEditor", () => {
     };
     const { result } = renderHook(() =>
       useMacroEditor({
-        immediate: true,
         runtimeMacro,
         keymap,
         layers: [],
@@ -384,7 +383,8 @@ describe("useMacroEditor", () => {
     await waitFor(() => expect(result.current.loadedMacro).not.toBeNull());
     act(() => result.current.handleRenameChange(""));
     await act(async () => {
-      expect(await result.current.flushPendingWrites()).toBe(false);
+      // An empty intermediate name is never sent and is not a failed write.
+      expect(await result.current.flushPendingWrites()).toBe(true);
     });
     expect(result.current.renameDraft).toBe("");
     expect(renameMacro).not.toHaveBeenCalled();
@@ -421,7 +421,6 @@ describe("useMacroEditor", () => {
     };
     const { result } = renderHook(() =>
       useMacroEditor({
-        immediate: true,
         runtimeMacro,
         keymap,
         layers: [],
@@ -574,5 +573,359 @@ describe("useMacroEditor", () => {
       { delay: { delayMs: 20 } },
       { delay: { delayMs: 0 } },
     ]);
+  });
+
+  it("adopts the new name when the post-rename slot lookup fails", async () => {
+    // Regression: rename landed on the device but the reload raced, so the
+    // slot lookup returned null and the editor kept the old name; every
+    // later rename then failed and the name froze at an intermediate value.
+    const renameMacro = jest.fn().mockResolvedValue(true);
+    const loadMacros = jest.fn().mockResolvedValue(undefined);
+    let slotLookup: number | null = null;
+    const runtimeMacro = {
+      ...makeRuntimeMacro(
+        jest.fn().mockResolvedValue({
+          slot: 3,
+          name: "Draft",
+          steps: [],
+          encodedSize: 0,
+        }),
+      ),
+      macros: [{ slot: 3, name: "Draft" }],
+      renameMacro,
+      loadMacros,
+      getMacroSlot: () => slotLookup,
+      getMacroName: () => "Draft",
+    };
+    const { result } = renderHook(() =>
+      useMacroEditor({
+        runtimeMacro,
+        keymap,
+        layers: [],
+        keyboardLayout: "ansi" as never,
+        requireUnlocked: () => true,
+        t: (key: string) => key,
+        canMaintainSelection: false,
+        onAutoSelected: () => {},
+      }),
+    );
+    act(() => result.current.selectMacro({ slot: 3, name: "Draft" }));
+    await waitFor(() => expect(result.current.loadedMacro).not.toBeNull());
+
+    act(() => result.current.handleRenameChange("Renamed"));
+    await act(async () => {
+      expect(await result.current.flushPendingWrites()).toBe(true);
+    });
+    expect(renameMacro).toHaveBeenCalledWith("Draft", "Renamed");
+    expect(loadMacros).toHaveBeenCalled();
+    expect(result.current.loadedMacro?.name).toBe("Renamed");
+    expect(result.current.selectedName).toBe("Renamed");
+
+    // The next rename must start from the adopted name, not the stale one.
+    slotLookup = 3;
+    act(() => result.current.handleRenameChange("Renamed again"));
+    await act(async () => {
+      expect(await result.current.flushPendingWrites()).toBe(true);
+    });
+    expect(renameMacro).toHaveBeenLastCalledWith("Renamed", "Renamed again");
+    expect(result.current.loadedMacro?.name).toBe("Renamed again");
+  });
+
+  it("resyncs from the device name and retries a rejected rename once", async () => {
+    // The device already holds a different name for the slot (an earlier
+    // rename landed while the editor kept the old name), so renaming from
+    // the stale name is rejected; the editor must resync and retry.
+    const renameMacro = jest
+      .fn()
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true);
+    const runtimeMacro = {
+      ...makeRuntimeMacro(
+        jest.fn().mockResolvedValue({
+          slot: 3,
+          name: "Draft",
+          steps: [],
+          encodedSize: 0,
+        }),
+      ),
+      macros: [{ slot: 3, name: "Draft" }],
+      renameMacro,
+      loadMacros: jest.fn().mockResolvedValue(undefined),
+      getMacroSlot: () => 3,
+      getMacroName: () => "Device name",
+    };
+    const { result } = renderHook(() =>
+      useMacroEditor({
+        runtimeMacro,
+        keymap,
+        layers: [],
+        keyboardLayout: "ansi" as never,
+        requireUnlocked: () => true,
+        t: (key: string) => key,
+        canMaintainSelection: false,
+        onAutoSelected: () => {},
+      }),
+    );
+    act(() => result.current.selectMacro({ slot: 3, name: "Draft" }));
+    await waitFor(() => expect(result.current.loadedMacro).not.toBeNull());
+
+    act(() => result.current.handleRenameChange("Wanted"));
+    await act(async () => {
+      expect(await result.current.flushPendingWrites()).toBe(true);
+    });
+    expect(renameMacro.mock.calls).toEqual([
+      ["Draft", "Wanted"],
+      ["Device name", "Wanted"],
+    ]);
+    expect(result.current.loadedMacro?.name).toBe("Wanted");
+    expect(result.current.selectedName).toBe("Wanted");
+  });
+
+  it("never sends a name another macro owns, and steps still write", async () => {
+    const renameMacro = jest.fn().mockResolvedValue(true);
+    const appendMacroStep = jest.fn().mockResolvedValue(true);
+    const runtimeMacro = {
+      ...makeRuntimeMacro(
+        jest.fn().mockResolvedValue({
+          slot: 3,
+          name: "Draft",
+          steps: [],
+          encodedSize: 0,
+        }),
+      ),
+      macros: [
+        { slot: 3, name: "Draft" },
+        { slot: 4, name: "Taken" },
+      ],
+      renameMacro,
+      appendMacroStep,
+    };
+    const { result } = renderHook(() =>
+      useMacroEditor({
+        runtimeMacro,
+        keymap,
+        layers: [],
+        keyboardLayout: "ansi" as never,
+        requireUnlocked: () => true,
+        t: (key: string) => key,
+        canMaintainSelection: false,
+        onAutoSelected: () => {},
+      }),
+    );
+    act(() => result.current.selectMacro({ slot: 3, name: "Draft" }));
+    await waitFor(() => expect(result.current.loadedMacro).not.toBeNull());
+
+    act(() => result.current.handleRenameChange("Taken"));
+    await act(async () => {
+      expect(await result.current.flushPendingWrites()).toBe(false);
+    });
+    expect(renameMacro).not.toHaveBeenCalled();
+
+    // A failed rename must not block slot-addressed step writes.
+    await act(async () => {
+      await result.current.handleAddStep();
+    });
+    expect(appendMacroStep).toHaveBeenCalledWith(3, { delay: { delayMs: 0 } });
+    expect(result.current.loadedMacro?.steps).toHaveLength(1);
+
+    // Typing past the collision renames normally.
+    act(() => result.current.handleRenameChange("Taken 2"));
+    await act(async () => {
+      expect(await result.current.flushPendingWrites()).toBe(true);
+    });
+    expect(renameMacro).toHaveBeenCalledWith("Draft", "Taken 2");
+  });
+
+  it("clears the name, retypes it, and still writes a string step", async () => {
+    const renameMacro = jest.fn().mockResolvedValue(true);
+    const setMacroStepCount = jest.fn().mockResolvedValue(true);
+    const setMacroStep = jest.fn().mockResolvedValue(true);
+    const runtimeMacro = {
+      ...makeRuntimeMacro(
+        jest.fn().mockResolvedValue({
+          slot: 3,
+          name: "Draft",
+          steps: [{ delay: { delayMs: 10 } }],
+          encodedSize: 2,
+        }),
+      ),
+      macros: [{ slot: 3, name: "Draft" }],
+      renameMacro,
+      setMacroStepCount,
+      setMacroStep,
+    };
+    const { result } = renderHook(() =>
+      useMacroEditor({
+        runtimeMacro,
+        keymap,
+        layers: [],
+        keyboardLayout: "ansi" as never,
+        requireUnlocked: () => true,
+        t: (key: string) => key,
+        canMaintainSelection: false,
+        onAutoSelected: () => {},
+      }),
+    );
+    act(() => result.current.selectMacro({ slot: 3, name: "Draft" }));
+    await waitFor(() => expect(result.current.loadedMacro).not.toBeNull());
+
+    act(() => result.current.handleRenameChange(""));
+    await act(async () => {
+      expect(await result.current.flushPendingWrites()).toBe(true);
+    });
+    expect(renameMacro).not.toHaveBeenCalled();
+
+    act(() => result.current.handleRenameChange("Named"));
+    await act(async () => {
+      await result.current.handleActionChange(0, "string");
+    });
+    expect(renameMacro).toHaveBeenCalledWith("Draft", "Named");
+    expect(result.current.loadedMacro?.name).toBe("Named");
+    expect(setMacroStepCount).toHaveBeenCalledWith(3, 1);
+    expect(setMacroStep).toHaveBeenCalledTimes(1);
+    expect(setMacroStep.mock.calls[0][0]).toBe(3);
+  });
+
+  it("creates several macros in sequence with names and steps intact", async () => {
+    // Simulated device list shared across rerenders, mirroring the real
+    // hook's fresh-object-per-render shape.
+    const device = {
+      macros: [] as Array<{ slot: number; name: string }>,
+      steps: new Map<number, unknown[]>(),
+      nextSlot: 1,
+    };
+    const getMacro = jest.fn(async (slot: number) => {
+      const entry = device.macros.find((macro) => macro.slot === slot);
+      return entry
+        ? {
+            slot,
+            name: entry.name,
+            steps: device.steps.get(slot) ?? [],
+            encodedSize: 0,
+          }
+        : null;
+    });
+    const makeProps = (): UseRuntimeMacroReturn =>
+      ({
+        ...makeRuntimeMacro(getMacro),
+        macros: [...device.macros],
+        createMacro: jest.fn(async (name: string) => {
+          const slot = device.nextSlot++;
+          device.macros.push({ slot, name });
+          device.steps.set(slot, []);
+          return true;
+        }),
+        renameMacro: jest.fn(async (oldName: string, newName: string) => {
+          const entry = device.macros.find((macro) => macro.name === oldName);
+          if (!entry) return false;
+          if (device.macros.some((macro) => macro.name === newName))
+            return false;
+          entry.name = newName;
+          return true;
+        }),
+        appendMacroStep: jest.fn(async (slot: number, step: unknown) => {
+          device.steps.get(slot)?.push(step);
+          return true;
+        }),
+        loadMacros: jest.fn().mockResolvedValue(undefined),
+        getMacroSlot: (name: string) =>
+          device.macros.find((macro) => macro.name === name)?.slot ?? null,
+        getMacroName: (slot: number) =>
+          device.macros.find((macro) => macro.slot === slot)?.name ?? null,
+      }) as unknown as UseRuntimeMacroReturn;
+
+    const { result, rerender } = renderHook(
+      ({ runtimeMacro }: { runtimeMacro: UseRuntimeMacroReturn }) =>
+        useMacroEditor({
+          runtimeMacro,
+          keymap,
+          layers: [],
+          keyboardLayout: "ansi" as never,
+          requireUnlocked: () => true,
+          t: (key: string) => key,
+          canMaintainSelection: false,
+          onAutoSelected: () => {},
+        }),
+      { initialProps: { runtimeMacro: makeProps() } },
+    );
+
+    for (const wanted of ["preset1", "preset2", "preset3"]) {
+      rerender({ runtimeMacro: makeProps() });
+      await act(async () => {
+        expect(await result.current.handleCreateMacro()).toBe(true);
+      });
+      const created = device.macros[device.macros.length - 1];
+      rerender({ runtimeMacro: makeProps() });
+      act(() => result.current.selectMacro({ ...created }));
+      await waitFor(() =>
+        expect(result.current.loadedMacro?.slot).toBe(created.slot),
+      );
+      // Type the name character by character, as in the reported bug; the
+      // debounced rename must only ever send the final name.
+      for (let i = 1; i <= wanted.length; i++) {
+        act(() => result.current.handleRenameChange(wanted.slice(0, i)));
+      }
+      rerender({ runtimeMacro: makeProps() });
+      await act(async () => {
+        await result.current.handleAddStep();
+      });
+      expect(result.current.loadedMacro?.name).toBe(wanted);
+      expect(result.current.loadedMacro?.steps).toHaveLength(1);
+    }
+
+    expect(device.macros.map((macro) => macro.name)).toEqual([
+      "preset1",
+      "preset2",
+      "preset3",
+    ]);
+    for (const macro of device.macros) {
+      expect(device.steps.get(macro.slot)).toHaveLength(1);
+    }
+  });
+
+  it("does not fall back to the first macro while one is being edited", async () => {
+    const getMacro = jest.fn(async (slot: number) => ({
+      slot,
+      name: slot === 3 ? "Draft" : "Other",
+      steps: [],
+      encodedSize: 0,
+    }));
+    const base = {
+      ...makeRuntimeMacro(getMacro),
+      macros: [
+        { slot: 3, name: "Draft" },
+        { slot: 4, name: "Other" },
+      ],
+    };
+    const { result, rerender } = renderHook(
+      ({ runtimeMacro }: { runtimeMacro: UseRuntimeMacroReturn }) =>
+        useMacroEditor({
+          runtimeMacro,
+          keymap,
+          layers: [],
+          keyboardLayout: "ansi" as never,
+          requireUnlocked: () => true,
+          t: (key: string) => key,
+          canMaintainSelection: true,
+          onAutoSelected: () => {},
+        }),
+      { initialProps: { runtimeMacro: base } },
+    );
+    act(() => result.current.selectMacro({ slot: 3, name: "Draft" }));
+    await waitFor(() => expect(result.current.loadedMacro?.name).toBe("Draft"));
+    getMacro.mockClear();
+
+    // The selected name momentarily vanishes from the list (rename landed,
+    // re-list not caught up): the editor must keep editing Draft instead of
+    // swapping to the first macro.
+    rerender({
+      runtimeMacro: { ...base, macros: [{ slot: 4, name: "Other" }] },
+    });
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 20));
+    });
+    expect(result.current.loadedMacro?.name).toBe("Draft");
+    expect(result.current.selectedName).toBe("Draft");
+    expect(getMacro).not.toHaveBeenCalled();
   });
 });

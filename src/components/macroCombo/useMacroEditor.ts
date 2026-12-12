@@ -43,7 +43,6 @@ type TranslateFn = (key: string, params?: TranslationParams) => string;
 export type MacroGlobalField = "tapMs";
 
 export interface UseMacroEditorArgs {
-  immediate?: boolean;
   runtimeMacro: UseRuntimeMacroReturn;
   keymap: UseKeymapReturn;
   layers: Array<{ id: number; name: string }>;
@@ -58,7 +57,6 @@ export interface UseMacroEditorArgs {
 }
 
 export function useMacroEditor({
-  immediate = false,
   runtimeMacro,
   keymap,
   layers,
@@ -225,6 +223,12 @@ export function useMacroEditor({
       const stillSelected = runtimeMacro.macros.find(
         (macro) => macro.name === selectedName,
       );
+      // While a macro is selected for editing, never fall back to the first
+      // macro just because the selected name is momentarily missing from
+      // the list (e.g. a rename landed on the device but the re-list has
+      // not caught up): swapping the loaded macro mid-edit would send the
+      // user's step edits to the wrong macro.
+      if (selectedName !== null && !stillSelected) return;
       const nextMacro = stillSelected ?? runtimeMacro.macros[0];
       if (selectedName === null) {
         setSelectedName(nextMacro.name);
@@ -252,44 +256,78 @@ export function useMacroEditor({
       const current = loadedMacroRef.current;
       if (!requireUnlocked() || !current) return false;
       const trimmedName = nextName.slice(0, runtimeMacro.maxNameLength).trim();
-      if (!trimmedName) {
-        if (immediate) return false;
-        setRenameDraft(current.name);
-        return true;
-      }
+      // Never send an empty name (the user cleared the field to retype) and
+      // don't treat it as a failed write: keep the draft, keep the device
+      // name, and let the next non-empty edit rename as usual.
+      if (!trimmedName) return true;
       if (trimmedName === current.name) {
         setRenameDraft(current.name);
         return true;
       }
+      // Never send a name another macro already owns; the device would
+      // reject it and the editor would be left holding a stale name.
+      const collides = (name: string, slot: number) =>
+        runtimeMacro.macros.some(
+          (macro) => macro.name === name && macro.slot !== slot,
+        );
+      if (collides(trimmedName, current.slot)) return false;
+
+      const adoptDeviceState = (name: string, slot: number) => {
+        const renamed = {
+          ...(loadedMacroRef.current ?? current),
+          name,
+          slot,
+        };
+        loadedMacroRef.current = renamed;
+        setSelectedName(name);
+        setLoadedMacro(renamed);
+      };
+
       renamingRef.current = true;
       try {
-        const ok = await runtimeMacro.renameMacro(current.name, trimmedName);
-        if (ok) {
-          const slot = runtimeMacro.getMacroSlot(trimmedName);
-          if (slot === null) return false;
-          const renamed = {
-            ...(loadedMacroRef.current ?? current),
-            name: trimmedName,
-            slot,
-          };
-          loadedMacroRef.current = renamed;
-          setSelectedName(trimmedName);
-          setLoadedMacro(renamed);
-        } else if (!immediate) {
-          setRenameDraft(current.name);
+        let fromName = current.name;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const ok = await runtimeMacro.renameMacro(fromName, trimmedName);
+          if (ok) {
+            let slot = runtimeMacro.getMacroSlot(trimmedName);
+            if (slot === null) {
+              // The post-rename reload may have raced another load; force a
+              // fresh list before giving up on the slot lookup.
+              await runtimeMacro.loadMacros();
+              slot = runtimeMacro.getMacroSlot(trimmedName);
+            }
+            // The rename landed on the device, so adopt the new name even
+            // if the slot lookup still fails (keeping the current slot):
+            // retaining the old name here made every later rename fail and
+            // froze the macro at an intermediate name.
+            adoptDeviceState(trimmedName, slot ?? current.slot);
+            return true;
+          }
+          // The rename was rejected. Resync to device reality by slot: an
+          // earlier rename may have landed while the editor kept the old
+          // name, in which case retry once from the device-side name.
+          await runtimeMacro.loadMacros();
+          const deviceName = runtimeMacro.getMacroName(current.slot);
+          if (!deviceName || deviceName === fromName) return false;
+          adoptDeviceState(deviceName, current.slot);
+          if (deviceName === trimmedName) return true;
+          if (collides(trimmedName, current.slot)) return false;
+          fromName = deviceName;
         }
-        return ok;
+        return false;
       } finally {
         renamingRef.current = false;
       }
     },
-    [immediate, isCreateDraft, renameDraft, runtimeMacro, requireUnlocked],
+    [isCreateDraft, renameDraft, runtimeMacro, requireUnlocked],
   );
 
   const commitSteps = useCallback(
     async (steps: MacroStep[]) => {
+      // Wait for any queued rename so steps go to the post-rename slot, but
+      // don't let a failed rename block step writes: steps are addressed by
+      // slot, which stays valid whatever the macro is called.
       if (!isCreateDraft) await renameBarrierRef.current();
-      if (failedWritesRef.current.has("rename")) return false;
       const current = loadedMacroRef.current;
       if (!current) return false;
       if (!canCommitSteps(steps)) {
@@ -468,6 +506,10 @@ export function useMacroEditor({
   // Debounced memory writes for free-text/number edits: typing auto-writes to
   // keyboard memory after a quiet period (flushed on blur / before Save).
   // Discrete dropdown selections keep committing immediately (see updateStep).
+  // The rename write in particular must stay debounced on every page: with a
+  // zero delay each keystroke sent a rename RPC, so intermediate names
+  // (empty, 1-2 chars) were written to the device and a single raced reload
+  // froze the macro at such a name with its steps unwritten.
   const trackWrite = useCallback(
     async (field: string, write: () => Promise<boolean>) => {
       // Keep a failed edit unsavable until that field succeeds or is discarded.
@@ -484,7 +526,6 @@ export function useMacroEditor({
       },
       [commitRename, trackWrite],
     ),
-    immediate ? 0 : undefined,
   );
   renameBarrierRef.current = renameDebounce.flush;
 
@@ -492,14 +533,12 @@ export function useMacroEditor({
     useCallback(async () => {
       await trackWrite("delay", commitDelay);
     }, [commitDelay, trackWrite]),
-    immediate ? 0 : undefined,
   );
 
   const stringDebounce = useDebouncedMemoryWrite<void>(
     useCallback(async () => {
       await trackWrite("string", commitStringChange);
     }, [commitStringChange, trackWrite]),
-    immediate ? 0 : undefined,
   );
 
   const tapMsDebounce = useDebouncedMemoryWrite<number>(
@@ -514,7 +553,6 @@ export function useMacroEditor({
       },
       [requireUnlocked, runtimeMacro, trackWrite],
     ),
-    immediate ? 0 : undefined,
   );
 
   const handleRenameChange = useCallback(
@@ -546,8 +584,9 @@ export function useMacroEditor({
   }, [delayDebounce, stringDebounce]);
 
   const handleAddStep = useCallback(async () => {
+    // Flush a queued rename first so the step lands on the post-rename
+    // slot; a failed rename must not block adding steps (slot-addressed).
     if (!isCreateDraft) await renameDebounce.flush();
-    if (failedWritesRef.current.has("rename")) return;
     if (!isCreateDraft) await flushStepWrites();
     const current = loadedMacroRef.current;
     if (!current) return;
